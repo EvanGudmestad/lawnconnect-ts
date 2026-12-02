@@ -1,4 +1,4 @@
-import { ObjectId, Filter, Document } from "mongodb";
+import { ObjectId, Filter } from "mongodb";
 import { getProvidersCollection } from "../db.js";
 import { Provider, toProvider, ProviderDocument } from "../types/Provider.js";
 import { ListProvidersQuery } from "../schemas/providerSchemas.js";
@@ -7,35 +7,31 @@ import debug from "debug";
 
 const logger = debug("lawnconnect:providers");
 
+// Treat what the person typed as plain text, so "(" or "." can't break the
+// query or act as a pattern.
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function findProviders(
   query: ListProvidersQuery,
 ): Promise<Provider[]> {
   const filter: Filter<ProviderDocument> = {};
   if (query.zip) filter.serviceAreaZipCodes = query.zip;
   if (query.service) filter.servicesOffered = query.service;
-  const skip = (query.page - 1) * query.limit;
 
-  if (query.q) {
-    const pipeline: Document[] = [
-      {
-        $search: {
-          index: "default",
-          text: { query: query.q, path: ["name", "servicesOffered"] },
-        },
-      },
+  // One search box: a provider matches if the text is part of its name or one
+  // of its services (any case), or is exactly one of its ZIP codes.
+  const q = query.q?.trim();
+  if (q) {
+    const contains = new RegExp(escapeRegex(q), "i");
+    filter.$or = [
+      { name: contains },
+      { servicesOffered: contains },
+      { serviceAreaZipCodes: q },
     ];
-    if (Object.keys(filter).length > 0) pipeline.push({ $match: filter });
-    if (query.sort) {
-      const descending = query.sort.startsWith("-");
-      const field = descending ? query.sort.slice(1) : query.sort;
-      pipeline.push({ $sort: { [field]: descending ? -1 : 1 } });
-    }
-    pipeline.push({ $skip: skip }, { $limit: query.limit });
-    const docs = await getProvidersCollection()
-      .aggregate<ProviderDocument>(pipeline)
-      .toArray();
-    return docs.map(toProvider);
   }
+  const skip = (query.page - 1) * query.limit;
 
   const cursor = getProvidersCollection().find(filter);
   if (query.sort) {

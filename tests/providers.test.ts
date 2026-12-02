@@ -80,6 +80,19 @@ describe("GET /providers", () => {
     });
   });
 
+  it("passes the single search text q to findProviders", async () => {
+    vi.mocked(domain.findProviders).mockResolvedValue([sampleProvider]);
+
+    const res = await request(app).get("/providers").query({ q: "green" });
+
+    expect(res.status).toBe(200);
+    expect(domain.findProviders).toHaveBeenCalledWith({
+      q: "green",
+      page: 1,
+      limit: 20,
+    });
+  });
+
   it("rejects an invalid sort value with 400, before findProviders is ever called", async () => {
     const res = await request(app).get("/providers").query({ sort: "zip" });
 

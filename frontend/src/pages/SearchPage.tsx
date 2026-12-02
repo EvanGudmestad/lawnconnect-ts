@@ -18,7 +18,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, SearchX, Wrench } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
 import { ApiError, searchProviders } from "../api";
 import { ProviderCard } from "../components/ProviderCard";
 import { pageOrOne, sortOrName } from "../searchParams";
@@ -38,46 +38,33 @@ type LoadState =
   | { kind: "loaded"; providers: Provider[] };
 
 type SearchFormProps = {
-  zip: string;
-  service: string;
-  onSearch: (zip: string, service: string) => void;
+  q: string;
+  onSearch: (q: string) => void;
 };
 
-// The boxes hold what the person is typing.
+// The box holds what the person is typing.
 // The page gives this form a key built from the address, so when the
 // address changes (Search, Back, a pasted link) React starts a fresh form.
-function SearchForm({ zip, service, onSearch }: SearchFormProps) {
-  const [draftZip, setDraftZip] = useState(zip);
-  const [draftService, setDraftService] = useState(service);
+function SearchForm({ q, onSearch }: SearchFormProps) {
+  const [draft, setDraft] = useState(q);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSearch(draftZip.trim(), draftService.trim());
+    onSearch(draft.trim());
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-sm">
-        ZIP code
+      <label className="flex flex-col gap-1 text-sm sm:w-80">
+        Search
         <InputGroup>
           <InputGroupAddon>
-            <MapPin />
+            <Search />
           </InputGroupAddon>
           <InputGroupInput
-            value={draftZip}
-            onChange={(e) => setDraftZip(e.target.value)}
-          />
-        </InputGroup>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Service
-        <InputGroup>
-          <InputGroupAddon>
-            <Wrench />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={draftService}
-            onChange={(e) => setDraftService(e.target.value)}
+            value={draft}
+            placeholder="Provider name, ZIP code, or service"
+            onChange={(e) => setDraft(e.target.value)}
           />
         </InputGroup>
       </label>
@@ -87,8 +74,7 @@ function SearchForm({ zip, service, onSearch }: SearchFormProps) {
 }
 
 type SearchResultsProps = {
-  zip: string;
-  service: string;
+  q: string;
   sort: Sort;
   page: number;
   onPage: (page: number) => void;
@@ -100,8 +86,7 @@ type SearchResultsProps = {
 // new address starts a fresh one that begins as loading. The old one is thrown
 // away, and its cleanup makes it ignore its late answer.
 function SearchResults({
-  zip,
-  service,
+  q,
   sort,
   page,
   onPage,
@@ -114,10 +99,9 @@ function SearchResults({
     let ignore = false;
     const load = async () => {
       try {
-        // The server compares the service exactly, and ours are stored in lowercase.
+        // The server matches q against name, ZIP code, and service.
         const providers = await searchProviders({
-          zip,
-          service: service.toLowerCase(),
+          q,
           sort,
           page,
           limit: PAGE_SIZE,
@@ -142,7 +126,7 @@ function SearchResults({
     return () => {
       ignore = true;
     };
-  }, [zip, service, sort, page, onUnauthorized]);
+  }, [q, sort, page, onUnauthorized]);
 
   if (state.kind === "loading") {
     return (
@@ -181,7 +165,7 @@ function SearchResults({
             <EmptyDescription>
               {page > 1
                 ? "There is nothing on this page. Try Previous."
-                : "Try a different ZIP code or service, or clear one of the boxes."}
+                : "Try a different name, ZIP code, or service."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -214,11 +198,10 @@ function SearchResults({
 }
 
 // The address is the single source of truth:
-// /search?zip=63101&service=mowing&sort=-name&page=2
+// /search?q=mowing&sort=-name&page=2
 export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
   const [params, setParams] = useSearchParams();
-  const zip = params.get("zip") ?? "";
-  const service = params.get("service") ?? "";
+  const q = params.get("q") ?? "";
   const sort = sortOrName(params.get("sort"));
   const page = pageOrOne(params.get("page"));
 
@@ -239,12 +222,9 @@ export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
     <section className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">Find a provider</h2>
       <SearchForm
-        key={`${zip}|${service}`}
-        zip={zip}
-        service={service}
-        onSearch={(nextZip, nextService) =>
-          change({ zip: nextZip, service: nextService })
-        }
+        key={q}
+        q={q}
+        onSearch={(nextQ) => change({ q: nextQ })}
       />
       <label className="flex flex-col gap-1 text-sm sm:w-48">
         Sort by
@@ -259,9 +239,8 @@ export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
         </NativeSelect>
       </label>
       <SearchResults
-        key={`${zip}|${service}|${sort}|${page}`}
-        zip={zip}
-        service={service}
+        key={`${q}|${sort}|${page}`}
+        q={q}
         sort={sort}
         page={page}
         onPage={(nextPage) =>

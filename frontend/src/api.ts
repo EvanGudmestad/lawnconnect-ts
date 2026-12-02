@@ -63,6 +63,7 @@ export function listProviders(): Promise<Provider[]> {
 }
 
 export type SearchParams = {
+  q?: string;
   zip?: string;
   service?: string;
   sort?: Sort;
@@ -74,6 +75,7 @@ export type SearchParams = {
 // is just /providers and a filtered one is something like /providers?zip=63101&page=2
 export function searchProviders(params: SearchParams): Promise<Provider[]> {
   const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
   if (params.zip) query.set("zip", params.zip);
   if (params.service) query.set("service", params.service);
   if (params.sort) query.set("sort", params.sort);
