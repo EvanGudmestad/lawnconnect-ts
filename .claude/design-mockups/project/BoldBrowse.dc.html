@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bold vibrant browse providers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F7F2}
+a{color:#0B3D2E}a:hover{color:#06261C}
+</style>
+</helmet>
+<div style="font-family: 'DM Sans', system-ui, sans-serif; color: #0B3D2E; background: #F4F7F2; min-height: 1000px; display: flex; flex-direction: column">
+  <header style="background: #0B3D2E; color: #FFFFFF">
+    <div style="max-width: 1180px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #C6F432">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B3D2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"></path><path d="M10 20c5.5-2.5.8-6.4 3-10"></path><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path></svg>
+        </span>
+        LawnConnect
+      </a>
+      <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 500">
+        <a href="#" aria-current="page" style="padding: 10px 16px; border-radius: 999px; color: #0B3D2E; background: #C6F432; text-decoration: none; font-weight: 700">Providers</a>
+        <a href="#" style="padding: 10px 16px; border-radius: 999px; color: #FFFFFF; text-decoration: none">Search</a>
+        <button type="button" style="display: flex; align-items: center; gap: 8px; margin-left: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">
+          <span aria-hidden="true" style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #C6F432; color: #0B3D2E; font-size: 13px">A</span>
+          Alex · admin
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <section style="background: #0B3D2E; color: #FFFFFF; padding: 32px 24px 72px">
+    <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; line-height: 1; letter-spacing: -0.03em; font-weight: 800">Providers</h1>
+        <p style="margin: 0; font-size: 17px; color: #E4EEE9">Every lawn care business listed on LawnConnect.</p>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #FFFFFF">
+        Filter by service
+        <select style="min-width: 220px; padding: 12px 16px; border: 2px solid #FFFFFF; border-radius: 999px; font: inherit; font-weight: 500; color: #0B3D2E; background: #FFFFFF; outline: 3px solid #C6F432; outline-offset: 3px">
+          <option>All services</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <main style="flex: 1; width: 100%; max-width: 1180px; margin: -40px auto 0; padding: 0 24px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-labelledby="add-h" style="flex: 1 1 300px; max-width: 360px; background: #FFFFFF; border: 3px solid #0B3D2E; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <h2 id="add-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800">Add a provider</h2>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Name
+        <input style="padding: 11px 14px; border: 2px solid #0B3D2E; border-radius: 12px; font: inherit; font-weight: 400">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Email
+        <input type="email" style="padding: 11px 14px; border: 2px solid #0B3D2E; border-radius: 12px; font: inherit; font-weight: 400">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Phone (optional)
+        <input type="tel" style="padding: 11px 14px; border: 2px solid #0B3D2E; border-radius: 12px; font: inherit; font-weight: 400">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">ZIP codes served
+        <input style="padding: 11px 14px; border: 2px solid #0B3D2E; border-radius: 12px; font: inherit; font-weight: 400">
+        <span style="font-weight: 400; font-size: 13px; color: #3D5A50">Separate with commas</span>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Services offered
+        <input style="padding: 11px 14px; border: 2px solid #0B3D2E; border-radius: 12px; font: inherit; font-weight: 400">
+        <span style="font-weight: 400; font-size: 13px; color: #3D5A50">Separate with commas</span>
+      </label>
+      <button type="button" style="padding: 14px 20px; border-radius: 999px; border: 0; background: #0B3D2E; color: #C6F432; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Add provider</button>
+    </section>
+
+    <section aria-labelledby="list-h" style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <h2 id="list-h" style="margin: 0; align-self: flex-start; padding: 8px 16px; border-radius: 999px; background: #C6F432; font-size: 14px; font-weight: 700">Showing 4 of 4 providers</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+        <sc-for list="{{providers}}" as="p" hint-placeholder-count="4">
+          <li style="background: #FFFFFF; border: 3px solid #0B3D2E; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+            <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 21px; font-weight: 800">{{p.name}}</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{p.services}}" as="s" hint-placeholder-count="2">
+                <span style="font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: #C6F432; color: #0B3D2E">{{s}}</span>
+              </sc-for>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: #3D5A50">Serves {{p.zips}}</p>
+            <p style="margin: 0; font-size: 14px; color: #3D5A50">Listed by {{p.by}}</p>
+            <div style="display: flex; gap: 8px; padding-top: 4px">
+              <button type="button" style="padding: 9px 18px; border-radius: 999px; border: 0; background: #0B3D2E; font: inherit; font-size: 14px; font-weight: 700; color: #FFFFFF; cursor: pointer">View</button>
+              <button type="button" style="padding: 9px 18px; border-radius: 999px; border: 2px solid #B42318; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #B42318; cursor: pointer">Delete</button>
+            </div>
+          </li>
+        </sc-for>
+      </ul>
+    </section>
+  </main>
+
+  <footer style="background: #0B3D2E; color: #E4EEE9">
+    <div style="max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px">
+      <p style="margin: 0">© 2026 LawnConnect. A classroom project.</p>
+      <nav aria-label="Footer" style="display: flex; gap: 20px"><a href="#" style="color: #C6F432">Home</a><a href="#" style="color: #C6F432">Find a provider</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      providers: [
+        { name: 'Sample Provider One', services: ['mowing', 'edging'], zips: '63101, 63103', by: 'Pat Provider' },
+        { name: 'Sample Provider Two', services: ['mowing', 'leaf cleanup'], zips: '63110', by: 'Alex Admin' },
+        { name: 'Sample Provider Three', services: ['trimming'], zips: '63104, 63118, 63139', by: 'Pat Provider' },
+        { name: 'Sample Provider Four', services: ['mowing', 'aeration', 'edging'], zips: '63116', by: 'Sam Sample' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
