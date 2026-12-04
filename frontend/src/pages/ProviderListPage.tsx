@@ -1,4 +1,14 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Sprout } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ApiError,
   createProvider,
@@ -6,6 +16,7 @@ import {
   listProviders,
 } from "../api";
 import type { ProviderDraft } from "../api";
+import { Page } from "../components/Page";
 import { ProviderForm } from "../components/ProviderForm";
 import { ProviderList } from "../components/ProviderList";
 import type { Provider } from "../types";
@@ -24,6 +35,8 @@ type ProviderListPageProps = {
   onUnauthorized?: () => void;
   canCreate?: boolean;
   canDelete?: boolean;
+  // A message shown above the list, for example "your account has no role".
+  notice?: ReactNode;
 };
 
 export function ProviderListPage({
@@ -31,6 +44,7 @@ export function ProviderListPage({
   onUnauthorized,
   canCreate = true,
   canDelete = true,
+  notice,
 }: ProviderListPageProps) {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [actionError, setActionError] = useState<string | null>(null);
@@ -86,23 +100,73 @@ export function ProviderListPage({
     }
   }
 
-  if (state.kind === "loading") return <p role="status">Loading providers…</p>;
-  if (state.kind === "error") return <p role="alert">{state.message}</p>;
-
   return (
-    <div className="flex flex-col gap-6">
-      {canCreate && <ProviderForm onSave={handleAdd} />}
-      {actionError && <p role="alert">{actionError}</p>}
-
-      {state.providers.length === 0 ? (
-        <p>No providers yet. Add the first one.</p>
-      ) : (
-        <ProviderList
-          providers={state.providers}
-          onSelect={onSelect}
-          onDelete={canDelete ? handleDelete : undefined}
-        />
+    <Page
+      title="Providers"
+      description="Every lawn care business listed on LawnConnect."
+    >
+      {notice}
+      {state.kind === "loading" && (
+        <div
+          role="status"
+          aria-label="Loading providers"
+          className="grid gap-4 sm:grid-cols-2"
+        >
+          <span className="sr-only">Loading providers…</span>
+          <Skeleton className="h-48 rounded-2xl" />
+          <Skeleton className="h-48 rounded-2xl" />
+        </div>
       )}
-    </div>
+      {state.kind === "error" && (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive"
+        >
+          {state.message}
+        </p>
+      )}
+      {state.kind === "loaded" && (
+        <div className="flex flex-wrap items-start gap-8">
+          {canCreate && (
+            <section
+              aria-labelledby="add-provider-heading"
+              className="flex max-w-sm flex-[1_1_18rem] flex-col gap-4 rounded-2xl bg-muted p-6"
+            >
+              <h2 id="add-provider-heading" className="text-2xl font-bold">
+                Add a provider
+              </h2>
+              <ProviderForm onSave={handleAdd} />
+            </section>
+          )}
+          <div className="flex min-w-0 flex-[999_1_30rem] flex-col gap-4">
+            {actionError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive"
+              >
+                {actionError}
+              </p>
+            )}
+            {state.providers.length === 0 ? (
+              <Empty className="border bg-card">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Sprout />
+                  </EmptyMedia>
+                  <EmptyTitle>No providers yet</EmptyTitle>
+                  <EmptyDescription>Add the first one.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <ProviderList
+                providers={state.providers}
+                onSelect={onSelect}
+                onDelete={canDelete ? handleDelete : undefined}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </Page>
   );
 }

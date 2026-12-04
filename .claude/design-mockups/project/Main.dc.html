@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean minimal landing hero</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1F6F3F}a:hover{color:#16532F}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; background: #FFFFFF; min-height: 820px; display: flex; flex-direction: column">
+  <header style="border-bottom: 1px solid #E4E4E7">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="#" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #18181B; font-weight: 600; font-size: 18px; letter-spacing: -0.01em">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F6F3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"></path><path d="M10 20c5.5-2.5.8-6.4 3-10"></path><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"></path><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path></svg>
+        LawnConnect
+      </a>
+      <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 14px">
+        <a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; color: #18181B; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: #1F6F3F">Home</a>
+        <a href="#" style="padding: 8px 12px; border-radius: 6px; color: #52525B; text-decoration: none">Find a provider</a>
+        <a href="#" style="padding: 8px 12px; border-radius: 6px; color: #52525B; text-decoration: none">How it works</a>
+        <span style="width: 1px; height: 20px; background: #E4E4E7; margin: 0 8px"></span>
+        <a href="#" style="padding: 8px 14px; border-radius: 6px; color: #18181B; text-decoration: none; border: 1px solid #A1A1AA; min-height: 20px">Sign in</a>
+        <a href="#" style="padding: 8px 14px; border-radius: 6px; color: #FFFFFF; background: #1F6F3F; text-decoration: none; font-weight: 500; border: 1px solid #1F6F3F">Sign up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="flex: 1">
+    <section style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1F6F3F">Lawn care marketplace</p>
+        <h1 style="margin: 0; font-size: 56px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">Your lawn, handled.</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #52525B; max-width: 46ch">Connect with local lawn care providers who serve your ZIP code. Compare services, pick a provider and get your weekend back.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px">
+          <a href="#" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; min-height: 24px; border-radius: 8px; background: #1F6F3F; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none; outline: 2px solid #1F6F3F; outline-offset: 3px">
+            Find a provider
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+          <a href="#" style="display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 8px; border: 1px solid #A1A1AA; color: #18181B; font-weight: 500; font-size: 15px; text-decoration: none">List your business</a>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #52525B">Sample listings only: this is a classroom project</p>
+        <p style="margin: 0; font-size: 12px; color: #52525B">↑ “Find a provider” is shown with its keyboard focus ring.</p>
+      </div>
+      <div role="img" aria-label="Hero photo placeholder: a freshly mowed lawn" style="aspect-ratio: 4 / 3; border-radius: 12px; border: 1px solid #E4E4E7; background: repeating-linear-gradient(90deg, #DCEBDD 0 48px, #CFE3D1 48px 96px); display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box">
+        <span style="background: #FFFFFF; color: #3F3F46; font-size: 12px; padding: 4px 8px; border-radius: 4px">Photo: a freshly mowed lawn</span>
+      </div>
+    </section>
+
+    <section aria-label="How it works" style="border-top: 1px solid #E4E4E7; background: #FAFAFA">
+      <div style="max-width: 1120px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Local to your ZIP</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52525B">Providers list the ZIP codes they serve, so every result can actually reach you.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Book in minutes</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52525B">Pick a service and a provider. No quotes by voicemail.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Listed by real providers</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52525B">Every listing shows who created it, and only that person can change it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

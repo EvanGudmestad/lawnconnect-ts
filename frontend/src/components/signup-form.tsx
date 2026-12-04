@@ -4,13 +4,7 @@ import { Link } from "react-router";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
@@ -65,12 +59,6 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 
   return (
     <Card {...props}>
-      <CardHeader>
-        <CardTitle>Create an account</CardTitle>
-        <CardDescription>
-          Enter your information below to create your account
-        </CardDescription>
-      </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit(onValid)} noValidate>
           <FieldGroup>
@@ -174,7 +162,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 <Button type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting
                     ? "Creating account..."
-                    : "Create Account"}
+                    : "Create account"}
                 </Button>
                 <Button variant="outline" type="button" onClick={onGoogle}>
                   Sign up with Google

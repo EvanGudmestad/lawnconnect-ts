@@ -1,11 +1,4 @@
-import {
-  Link,
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router";
+import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router";
 import { Toaster } from "@/components/ui/toast";
 import { RequireAuth } from "./auth/RequireAuth";
 import { useAuth } from "./auth/AuthContext";
@@ -13,7 +6,8 @@ import { useExpiredSession } from "./auth/useExpiredSession";
 import { roles, type RoleName } from "../../src/permissions";
 import { authClient } from "./lib/authClient";
 
-import { NavBar } from "./components/NavBar";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { LandingPage } from "./pages/LandingPage";
 import { ProviderEditPage } from "./pages/ProviderEditPage";
@@ -33,23 +27,30 @@ function SearchRoute() {
   );
 }
 
+// Every route, the landing page too, shares this header, footer and toaster.
 function Layout() {
   return (
-    <>
-      <header className="border-b">
-        <div className="mx-auto flex max-w-4xl flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-xl font-semibold">
-            <Link to="/">LawnConnect</Link>
-          </h1>
-
-          <NavBar />
-        </div>
-      </header>
-      <main className="mx-auto max-w-4xl p-4">
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <SiteHeader />
+      {/* tabIndex -1 lets the skip link move focus here. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        // At least one screen tall, so the footer starts below the fold and
+        // does not jump down when a page finishes loading (no layout shift).
+        className="flex min-h-dvh flex-1 flex-col outline-none"
+      >
         <Outlet />
       </main>
+      <SiteFooter />
       <Toaster />
-    </>
+    </div>
   );
 }
 
@@ -72,32 +73,30 @@ function ListRoute() {
       permissions: { provider: ["delete"] },
     });
   return (
-    <>
-      {!known && (
-        <p className="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
-          You are signed in, but your account has no role yet, so you can look
-          but not change anything.
-        </p>
-      )}
-      <ProviderListPage
-        onSelect={(id) => navigate(`/edit/${id}`)}
-        onUnauthorized={handleExpired}
-        canCreate={canCreate}
-        canDelete={canDelete}
-      />
-    </>
+    <ProviderListPage
+      onSelect={(id) => navigate(`/edit/${id}`)}
+      onUnauthorized={handleExpired}
+      canCreate={canCreate}
+      canDelete={canDelete}
+      notice={
+        !known && (
+          <p className="rounded-xl border bg-muted p-4 text-sm text-muted-foreground">
+            You are signed in, but your account has no role yet, so you can look
+            but not change anything.
+          </p>
+        )
+      }
+    />
   );
-
-  //return <ProviderListPage onSelect={(id) => navigate(`/edit/${id}`)} />;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route index element={<LandingPage />} />
-      <Route path="home" element={<Navigate to="/" replace />} />
-
       <Route element={<Layout />}>
+        <Route index element={<LandingPage />} />
+        <Route path="home" element={<Navigate to="/" replace />} />
+
         <Route element={<RequireAuth />}>
           <Route path="browse" element={<ListRoute />} />
           <Route path="edit/:id" element={<ProviderEditPage />} />

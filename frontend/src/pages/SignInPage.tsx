@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { LoginForm } from "@/components/login-form";
 import { useAuth } from "../auth/AuthContext";
+import { Page } from "../components/Page";
 
 function describeProblem(code: string | null): string | null {
   if (code === null) return null;
@@ -28,8 +29,12 @@ export function SignInPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm py-8">
+    <Page
+      title="Sign in"
+      description="Welcome back. Sign in to find or list lawn care providers."
+      width="narrow"
+    >
       <LoginForm problem={describeProblem(params.get("error"))} />
-    </div>
+    </Page>
   );
 }

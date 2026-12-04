@@ -20,6 +20,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, SearchX } from "lucide-react";
 import { ApiError, searchProviders } from "../api";
+import { Page } from "../components/Page";
 import { ProviderCard } from "../components/ProviderCard";
 import { pageOrOne, sortOrName } from "../searchParams";
 import type { Sort } from "../searchParams";
@@ -55,7 +56,7 @@ function SearchForm({ q, onSearch }: SearchFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-sm sm:w-80">
+      <label className="flex w-full flex-col gap-1.5 text-sm font-medium sm:w-80">
         Search
         <InputGroup>
           <InputGroupAddon>
@@ -135,14 +136,18 @@ function SearchResults({
         aria-label="Loading providers"
         className="grid gap-4 sm:grid-cols-2"
       >
-        <Skeleton className="h-32 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
+        <span className="sr-only">Loading providers…</span>
+        <Skeleton className="h-48 rounded-2xl" />
+        <Skeleton className="h-48 rounded-2xl" />
       </div>
     );
   }
   if (state.kind === "error") {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p
+        role="alert"
+        className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive"
+      >
         {state.message}
       </p>
     );
@@ -151,12 +156,14 @@ function SearchResults({
   const { providers } = state;
   return (
     <>
+      {/* Keeps the heading order h1 > h2 > h3 (the cards use h3). */}
+      <h2 className="sr-only">Results</h2>
       <p className="text-sm text-muted-foreground">
         Page {page}: {providers.length}{" "}
         {providers.length === 1 ? "provider" : "providers"}
       </p>
       {providers.length === 0 && (
-        <Empty className="border">
+        <Empty className="border bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchX />
@@ -177,7 +184,7 @@ function SearchResults({
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-2">
+      <nav aria-label="Pages" className="flex items-center gap-2">
         <Button
           variant="outline"
           disabled={page === 1}
@@ -192,7 +199,7 @@ function SearchResults({
         >
           Next
         </Button>
-      </div>
+      </nav>
     </>
   );
 }
@@ -219,25 +226,26 @@ export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Find a provider</h2>
-      <SearchForm
-        key={q}
-        q={q}
-        onSearch={(nextQ) => change({ q: nextQ })}
-      />
-      <label className="flex flex-col gap-1 text-sm sm:w-48">
-        Sort by
-        <NativeSelect
-          value={sort}
-          onChange={(e) => change({ sort: e.target.value })}
-        >
-          <NativeSelectOption value="name">Name A to Z</NativeSelectOption>
-          <NativeSelectOption value="-name">Name Z to A</NativeSelectOption>
-          <NativeSelectOption value="email">Email A to Z</NativeSelectOption>
-          <NativeSelectOption value="-email">Email Z to A</NativeSelectOption>
-        </NativeSelect>
-      </label>
+    <Page
+      title="Find a provider"
+      description="Search by provider name, ZIP code, or service."
+    >
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-muted p-4 sm:p-6">
+        <SearchForm key={q} q={q} onSearch={(nextQ) => change({ q: nextQ })} />
+        <label className="flex flex-col gap-1.5 text-sm font-medium sm:w-48">
+          Sort by
+          <NativeSelect
+            value={sort}
+            onChange={(e) => change({ sort: e.target.value })}
+            className="w-full"
+          >
+            <NativeSelectOption value="name">Name A to Z</NativeSelectOption>
+            <NativeSelectOption value="-name">Name Z to A</NativeSelectOption>
+            <NativeSelectOption value="email">Email A to Z</NativeSelectOption>
+            <NativeSelectOption value="-email">Email Z to A</NativeSelectOption>
+          </NativeSelect>
+        </label>
+      </div>
       <SearchResults
         key={`${q}|${sort}|${page}`}
         q={q}
@@ -249,6 +257,6 @@ export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
         onSelect={onSelect}
         onUnauthorized={onUnauthorized}
       />
-    </section>
+    </Page>
   );
 }

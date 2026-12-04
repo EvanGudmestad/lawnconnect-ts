@@ -1,6 +1,7 @@
 import { Navigate } from "react-router";
 import { SignupForm } from "@/components/signup-form";
 import { useAuth } from "../auth/AuthContext";
+import { Page } from "../components/Page";
 
 export function SignUpPage() {
   const auth = useAuth();
@@ -10,8 +11,12 @@ export function SignUpPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm py-8">
+    <Page
+      title="Create an account"
+      description="Find a provider near you, or list your own lawn care business."
+      width="narrow"
+    >
       <SignupForm />
-    </div>
+    </Page>
   );
 }
