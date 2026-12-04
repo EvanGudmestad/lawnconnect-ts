@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
 import { z } from "zod";
+import { friendlyAuthError } from "@/lib/friendlyError";
 import { authClient } from "../lib/authClient";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,16 +20,21 @@ import {
 import { Input } from "@/components/ui/input";
 
 const signInSchema = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(1, "Enter your password"),
+  email: z.email("Enter an email address like name@example.com."),
+  password: z.string().min(1, "Enter your password."),
 });
 type SignInValues = z.infer<typeof signInSchema>;
 
 export function LoginForm({
   className,
   problem,
+  next,
   ...props
-}: React.ComponentProps<"div"> & { problem?: string | null }) {
+}: React.ComponentProps<"div"> & {
+  problem?: string | null;
+  // Where to go after a Google sign-in (through the one-question step).
+  next?: string;
+}) {
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
@@ -38,7 +44,10 @@ export function LoginForm({
     const { error } = await authClient.signIn.email(values);
     if (error) {
       form.setError("root.server", {
-        message: error.message ?? "Sign-in did not work",
+        message: friendlyAuthError(
+          error,
+          "We couldn't sign you in. Please try again.",
+        ),
       });
     }
     // On success there is nothing more to do here. When the session arrives, the
@@ -48,7 +57,8 @@ export function LoginForm({
   async function onGoogle() {
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/browse`,
+      // New Google accounts answer one question there; others pass through.
+      callbackURL: `${window.location.origin}/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`,
       errorCallbackURL: `${window.location.origin}/sign-in`,
     });
   }
@@ -77,7 +87,6 @@ export function LoginForm({
                       {...field}
                       id="email"
                       type="email"
-                      placeholder="m@example.com"
                       autoComplete="email"
                       aria-invalid={fieldState.invalid}
                     />
@@ -113,13 +122,13 @@ export function LoginForm({
               )}
               <Field>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
+                  {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
                 </Button>
                 <Button variant="outline" type="button" onClick={onGoogle}>
-                  Sign in with Google
+                  Continue with Google
                 </Button>
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <Link to="/sign-up">Sign up</Link>
+                  New here? <Link to="/sign-up">Create an account</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

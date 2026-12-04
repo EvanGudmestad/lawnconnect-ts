@@ -13,52 +13,77 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import type { AccountType } from "@/lib/destinations";
+import { friendlyAuthError } from "@/lib/friendlyError";
 import { authClient } from "../lib/authClient";
 
 const signUpSchema = z
   .object({
-    name: z.string().trim().min(1, "Enter your name"),
-    email: z.email("Enter a valid email address"),
-    password: z.string().min(8, "Use at least 8 characters"),
-    confirmPassword: z.string().min(1, "Type the password again"),
+    name: z.string().trim().min(1, "Enter your name."),
+    email: z.email("Enter an email address like name@example.com."),
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirmPassword: z.string().min(1, "Type your password again."),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],
-    message: "The two passwords do not match",
+    message: "The passwords don't match.",
   });
 type SignUpValues = z.infer<typeof signUpSchema>;
 
-export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
+type SignupFormProps = {
+  accountType: AccountType;
+  submitLabel: string;
+  // Where Google should send someone after the "Which are you?" step.
+  next: string;
+};
+
+export function SignupForm({
+  accountType,
+  submitLabel,
+  next,
+}: SignupFormProps) {
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
 
   async function onValid(values: SignUpValues) {
-    const { error } = await authClient.signUp.email({
+    // accountType is ours, not better-auth's, so its types don't list it.
+    // The server's sign-up hook (src/auth.ts) reads it to set the new
+    // account's role. A variable rather than an inline object lets it through.
+    const body = {
       name: values.name,
       email: values.email,
       password: values.password,
-    });
+      accountType,
+    };
+    const { error } = await authClient.signUp.email(body);
     if (error) {
       form.setError("root.server", {
-        message: error.message ?? "Sign-up did not work",
+        message: friendlyAuthError(
+          error,
+          "We couldn't create your account. Please try again.",
+        ),
       });
     }
-    // On success the new account is signed in. The page around this form sees the
-    // session arrive and sends the person on their way.
+    // On success the new account is signed in. The page around this form sees
+    // the session arrive and sends the person on their way.
   }
 
   async function onGoogle() {
+    // Google can't carry the account type, so new Google accounts answer one
+    // question on /welcome. Returning accounts pass straight through it.
+    const welcome = `${window.location.origin}/welcome?as=${accountType}&next=${encodeURIComponent(next)}`;
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/browse`,
-      errorCallbackURL: `${window.location.origin}/sign-up`,
+      callbackURL: welcome,
+      newUserCallbackURL: welcome,
+      errorCallbackURL: `${window.location.origin}/sign-up?role=${accountType}`,
     });
   }
 
   return (
-    <Card {...props}>
+    <Card>
       <CardContent>
         <form onSubmit={form.handleSubmit(onValid)} noValidate>
           <FieldGroup>
@@ -67,12 +92,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="name">Full Name</FieldLabel>
+                  <FieldLabel htmlFor="name">Your name</FieldLabel>
                   <Input
                     {...field}
                     id="name"
                     type="text"
-                    placeholder="John Doe"
                     autoComplete="name"
                     aria-invalid={fieldState.invalid}
                   />
@@ -92,13 +116,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     {...field}
                     id="email"
                     type="email"
-                    placeholder="m@example.com"
                     autoComplete="email"
                     aria-invalid={fieldState.invalid}
                   />
                   <FieldDescription>
-                    We&apos;ll use this to contact you. We will not share your
-                    email with anyone else.
+                    You&apos;ll use it to sign in. We won&apos;t share it.
                   </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -119,9 +141,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  <FieldDescription>
-                    Must be at least 8 characters long.
-                  </FieldDescription>
+                  <FieldDescription>At least 8 characters.</FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -134,7 +154,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="confirm-password">
-                    Confirm Password
+                    Type your password again
                   </FieldLabel>
                   <Input
                     {...field}
@@ -143,9 +163,6 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  <FieldDescription>
-                    Please confirm your password.
-                  </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -157,21 +174,19 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 {form.formState.errors.root.server.message}
               </FieldError>
             )}
-            <FieldGroup>
-              <Field>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting
-                    ? "Creating account..."
-                    : "Create account"}
-                </Button>
-                <Button variant="outline" type="button" onClick={onGoogle}>
-                  Sign up with Google
-                </Button>
-                <FieldDescription className="px-6 text-center">
-                  Already have an account? <Link to="/sign-in">Sign in</Link>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
+            <Field>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting
+                  ? "Creating your account…"
+                  : submitLabel}
+              </Button>
+              <Button variant="outline" type="button" onClick={onGoogle}>
+                Continue with Google
+              </Button>
+              <FieldDescription className="text-center">
+                Already have an account? <Link to="/sign-in">Sign in</Link>
+              </FieldDescription>
+            </Field>
           </FieldGroup>
         </form>
       </CardContent>

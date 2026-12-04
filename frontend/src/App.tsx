@@ -1,5 +1,17 @@
-import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router";
+import { useEffect } from "react";
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from "react-router";
 import { Toaster } from "@/components/ui/toast";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { RequireAuth } from "./auth/RequireAuth";
 import { useAuth } from "./auth/AuthContext";
 import { useExpiredSession } from "./auth/useExpiredSession";
@@ -15,6 +27,8 @@ import { ProviderListPage } from "./pages/ProviderListPage";
 import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
 import { SearchPage } from "./pages/SearchPage";
+import { HowItWorksPage } from "./pages/HowItWorksPage";
+import { WelcomePage } from "./pages/WelcomePage";
 
 function SearchRoute() {
   const navigate = useNavigate();
@@ -27,8 +41,19 @@ function SearchRoute() {
   );
 }
 
+// A new page starts at the top, like a normal link would. Back and Forward
+// ("POP") keep the browser's own scroll position.
+function useScrollToTopOnNewPage() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
+}
+
 // Every route, the landing page too, shares this header, footer and toaster.
 function Layout() {
+  useScrollToTopOnNewPage();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -79,10 +104,29 @@ function ListRoute() {
       canCreate={canCreate}
       canDelete={canDelete}
       notice={
-        !known && (
+        known ? (
+          // People who can't add listings get one clear next step.
+          !canCreate && (
+            <Link
+              to="/search"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-12 w-fit px-5 text-base",
+              )}
+            >
+              Search by ZIP code
+            </Link>
+          )
+        ) : (
           <p className="rounded-xl border bg-muted p-4 text-sm text-muted-foreground">
-            You are signed in, but your account has no role yet, so you can look
-            but not change anything.
+            Your account doesn&apos;t have a type yet, so you can look around
+            but can&apos;t add listings.{" "}
+            <Link
+              to="/welcome"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              Choose your account type
+            </Link>
           </p>
         )
       }
@@ -96,11 +140,13 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<LandingPage />} />
         <Route path="home" element={<Navigate to="/" replace />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="browse" element={<ListRoute />} />
           <Route path="edit/:id" element={<ProviderEditPage />} />
           <Route path="search" element={<SearchRoute />} />
+          <Route path="welcome" element={<WelcomePage />} />
         </Route>
 
         <Route path="sign-in" element={<SignInPage />} />
