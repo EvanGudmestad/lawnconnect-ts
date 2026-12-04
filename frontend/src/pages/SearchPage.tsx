@@ -21,6 +21,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Search, SearchX } from "lucide-react";
 import { ApiError, searchProviders } from "../api";
 import { Page } from "../components/Page";
+import { PageMeta } from "../components/PageMeta";
+import { friendlyError } from "../lib/friendlyError";
 import { ProviderCard } from "../components/ProviderCard";
 import { pageOrOne, sortOrName } from "../searchParams";
 import type { Sort } from "../searchParams";
@@ -57,19 +59,19 @@ function SearchForm({ q, onSearch }: SearchFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
       <label className="flex w-full flex-col gap-1.5 text-sm font-medium sm:w-80">
-        Search
+        ZIP code, service or crew name
         <InputGroup>
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
           <InputGroupInput
             value={draft}
-            placeholder="Provider name, ZIP code, or service"
+            placeholder="Like 63101 or mowing"
             onChange={(e) => setDraft(e.target.value)}
           />
         </InputGroup>
       </label>
-      <Button type="submit">Search</Button>
+      <Button type="submit">Find crews</Button>
     </form>
   );
 }
@@ -114,13 +116,7 @@ function SearchResults({
           onUnauthorized();
           return;
         }
-        setState({
-          kind: "error",
-          message:
-            err instanceof ApiError
-              ? err.message
-              : "Could not reach the server",
-        });
+        setState({ kind: "error", message: friendlyError(err) });
       }
     };
     load();
@@ -133,10 +129,10 @@ function SearchResults({
     return (
       <div
         role="status"
-        aria-label="Loading providers"
+        aria-label="Loading crews"
         className="grid gap-4 sm:grid-cols-2"
       >
-        <span className="sr-only">Loading providers…</span>
+        <span className="sr-only">Loading crews…</span>
         <Skeleton className="h-48 rounded-2xl" />
         <Skeleton className="h-48 rounded-2xl" />
       </div>
@@ -160,7 +156,7 @@ function SearchResults({
       <h2 className="sr-only">Results</h2>
       <p className="text-sm text-muted-foreground">
         Page {page}: {providers.length}{" "}
-        {providers.length === 1 ? "provider" : "providers"}
+        {providers.length === 1 ? "crew" : "crews"}
       </p>
       {providers.length === 0 && (
         <Empty className="border bg-card">
@@ -168,11 +164,13 @@ function SearchResults({
             <EmptyMedia variant="icon">
               <SearchX />
             </EmptyMedia>
-            <EmptyTitle>No providers here</EmptyTitle>
+            <EmptyTitle>
+              {page > 1 ? "That's everyone" : "No crews match that yet"}
+            </EmptyTitle>
             <EmptyDescription>
               {page > 1
-                ? "There is nothing on this page. Try Previous."
-                : "Try a different name, ZIP code, or service."}
+                ? "Go back a page to see the last crews."
+                : "Try a nearby ZIP code or another service."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -190,14 +188,14 @@ function SearchResults({
           disabled={page === 1}
           onClick={() => onPage(page - 1)}
         >
-          Previous
+          Previous page
         </Button>
         <Button
           variant="outline"
           disabled={providers.length < PAGE_SIZE}
           onClick={() => onPage(page + 1)}
         >
-          Next
+          Next page
         </Button>
       </nav>
     </>
@@ -227,9 +225,13 @@ export function SearchPage({ onSelect, onUnauthorized }: SearchPageProps) {
 
   return (
     <Page
-      title="Find a provider"
-      description="Search by provider name, ZIP code, or service."
+      title="Find a crew"
+      description="Search by ZIP code, service or crew name. Contact any crew right from its listing."
     >
+      <PageMeta
+        title="Find a crew"
+        description="Search lawn care crews by ZIP code, service or name, and contact them directly."
+      />
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-muted p-4 sm:p-6">
         <SearchForm key={q} q={q} onSearch={(nextQ) => change({ q: nextQ })} />
         <label className="flex flex-col gap-1.5 text-sm font-medium sm:w-48">
