@@ -17,7 +17,12 @@ export function RequireAuth() {
   }
   if (auth.status === "signed-out") {
     return (
-      <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
+      // Keep the query too, so /search?q=63101 comes back as it was.
+      <Navigate
+        to="/sign-in"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
     );
   }
   return <Outlet />;

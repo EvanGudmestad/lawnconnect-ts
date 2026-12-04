@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ChevronDown, Menu } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,19 +14,42 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAuth } from "../auth/AuthContext";
-import { roles } from "../../../src/permissions";
+import { isKnownRole, signUpPath } from "@/lib/destinations";
 import { authClient } from "../lib/authClient";
 
-// Like the old nav bar, these pages need an account, so the links only show
-// once someone is signed in.
-const links = [
-  { to: "/browse", label: "Providers" },
-  { to: "/search", label: "Find a provider" },
+// Visitors pick their path at the very top, like Ride / Drive on a
+// ride-sharing site: each link goes straight to the right sign-up.
+const visitorLinks = [
+  { to: signUpPath("customer"), label: "Get lawn care" },
+  { to: signUpPath("provider"), label: "Earn as a provider" },
+  { to: "/how-it-works", label: "How it works" },
 ];
+// Searching and browsing need an account, so these show once signed in.
+const memberLinks = [
+  { to: "/search", label: "Find a crew" },
+  { to: "/browse", label: "All crews" },
+  { to: "/how-it-works", label: "How it works" },
+];
+
+const roleLabels: Record<string, string> = {
+  customer: "Customer",
+  provider: "Provider",
+  admin: "Admin",
+};
+
+// Two links share /sign-up and differ by ?role=, so compare the query too.
+function isCurrent(to: string, pathname: string, search: string): boolean {
+  const [path, query] = to.split("?");
+  if (path !== pathname) return false;
+  if (!query) return true;
+  const want = new URLSearchParams(query).get("role");
+  const have = new URLSearchParams(search).get("role") ?? "customer";
+  return want === have;
+}
 
 // The current page gets an underline as well as darker text, so it is not
 // shown by color alone.
-function linkClass({ isActive }: { isActive: boolean }) {
+function linkClass(isActive: boolean) {
   return cn(
     "inline-flex min-h-10 w-full items-center rounded-lg px-3 text-sm font-medium decoration-2 underline-offset-[6px] transition-colors hover:bg-muted",
     isActive
@@ -42,6 +65,7 @@ function linkClass({ isActive }: { isActive: boolean }) {
 export function SiteHeader() {
   const auth = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -149,43 +173,43 @@ export function SiteHeader() {
             Menu
           </button>
           <ul id="site-menu" ref={menuRef} className="site-menu">
-            {auth.status === "signed-in" &&
-              links.map((link) => (
-                <li key={link.to}>
-                  <NavLink
-                    to={link.to}
-                    end
-                    className={linkClass}
-                    onClick={closeMenu}
-                  >
-                    {link.label}
-                  </NavLink>
-                </li>
-              ))}
+            {auth.status !== "loading" &&
+              (auth.status === "signed-in" ? memberLinks : visitorLinks).map(
+                (link) => {
+                  const current = isCurrent(
+                    link.to,
+                    location.pathname,
+                    location.search,
+                  );
+                  return (
+                    <li key={link.to}>
+                      <Link
+                        to={link.to}
+                        aria-current={current ? "page" : undefined}
+                        className={linkClass(current)}
+                        onClick={closeMenu}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  );
+                },
+              )}
             {auth.status === "signed-out" && (
-              <>
-                <li>
-                  <Link
-                    to="/sign-in"
-                    onClick={closeMenu}
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "h-10 w-full px-4",
-                    )}
-                  >
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/sign-up"
-                    onClick={closeMenu}
-                    className={cn(buttonVariants(), "h-10 w-full px-4")}
-                  >
-                    Sign up
-                  </Link>
-                </li>
-              </>
+              <li>
+                {/* Outline, not filled: each page's own action is the one
+                    primary button on screen. */}
+                <Link
+                  to="/sign-in"
+                  onClick={closeMenu}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "h-10 w-full px-4",
+                  )}
+                >
+                  Sign in
+                </Link>
+              </li>
             )}
           </ul>
         </nav>
@@ -210,9 +234,9 @@ export function SiteHeader() {
               <span className="sr-only sm:not-sr-only">
                 {auth.user.name}{" "}
                 <span className="text-muted-foreground">
-                  {auth.user.role && auth.user.role in roles
-                    ? `(${auth.user.role})`
-                    : "(no role yet)"}
+                  {isKnownRole(auth.user.role)
+                    ? `(${roleLabels[auth.user.role]})`
+                    : "(no account type yet)"}
                 </span>
               </span>
               <ChevronDown aria-hidden="true" className="hidden sm:block" />

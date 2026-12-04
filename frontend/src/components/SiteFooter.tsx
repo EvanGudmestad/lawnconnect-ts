@@ -1,23 +1,28 @@
 import { Link } from "react-router";
+import { signUpPath } from "@/lib/destinations";
 import { useAuth } from "../auth/AuthContext";
 
-// Providers and Find a provider need an account, so they only show once
+// Searching and browsing need an account, so those links only show once
 // someone is signed in (the same rule as the header).
-const publicLinks = [{ to: "/", label: "Home" }];
-const memberLinks = [
-  { to: "/browse", label: "Providers" },
-  { to: "/search", label: "Find a provider" },
+const visitorLinks = [
+  { to: "/", label: "Home" },
+  { to: signUpPath("customer"), label: "Get lawn care" },
+  { to: signUpPath("provider"), label: "Earn as a provider" },
+  { to: "/how-it-works", label: "How it works" },
+  { to: "/sign-in", label: "Sign in" },
 ];
-const signUpLink = { to: "/sign-up", label: "List your business" };
+const memberLinks = [
+  { to: "/", label: "Home" },
+  { to: "/search", label: "Find a crew" },
+  { to: "/browse", label: "All crews" },
+  { to: "/how-it-works", label: "How it works" },
+];
 
 // One footer for every page. It sits on the dark ink color, so its links and
 // focus outline use the light inverse colors instead of the page ones.
 export function SiteFooter() {
   const auth = useAuth();
-  const footerLinks =
-    auth.status === "signed-in"
-      ? [...publicLinks, ...memberLinks]
-      : [...publicLinks, signUpLink];
+  const footerLinks = auth.status === "signed-in" ? memberLinks : visitorLinks;
   return (
     <footer className="bg-inverse text-inverse-foreground">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[2fr_1fr]">
@@ -34,7 +39,7 @@ export function SiteFooter() {
             LawnConnect
           </p>
           <p className="max-w-sm text-sm">
-            Connecting lawn care providers with the people who need them.
+            Local lawn crews for the businesses and homes that need them.
           </p>
         </div>
         <nav aria-label="Footer">
@@ -54,7 +59,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-inverse-foreground/20">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs sm:px-6">
-          © 2026 LawnConnect. A classroom project.
+          © 2026 LawnConnect. A classroom project: listings are for practice.
         </p>
       </div>
     </footer>
