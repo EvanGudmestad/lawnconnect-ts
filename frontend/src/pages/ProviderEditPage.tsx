@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, getProvider, updateProvider } from "../api";
 import { Page } from "../components/Page";
+import { PageMeta } from "../components/PageMeta";
+import { friendlyError } from "../lib/friendlyError";
 import type { ProviderDraft } from "../api";
 import { ProviderForm } from "../components/ProviderForm";
 import { toFormValues } from "../components/providerFormValues";
@@ -34,13 +36,7 @@ export function ProviderEditPage() {
           void handleExpired();
           return;
         }
-        setState({
-          kind: "error",
-          message:
-            err instanceof ApiError
-              ? err.message
-              : "Could not reach the server",
-        });
+        setState({ kind: "error", message: friendlyError(err) });
       }
     };
     load();
@@ -57,7 +53,7 @@ export function ProviderEditPage() {
 
   return (
     <Page
-      title="Edit provider"
+      title="Edit listing"
       width="medium"
       lead={
         <Link
@@ -65,13 +61,17 @@ export function ProviderEditPage() {
           className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to all providers
+          Back to all crews
         </Link>
       }
     >
+      <PageMeta
+        title="Edit listing"
+        description="Update your crew's name, contact details, ZIP codes and services."
+      />
       {state.kind === "loading" && (
         <div role="status" className="flex flex-col gap-4">
-          <span className="sr-only">Loading provider…</span>
+          <span className="sr-only">Loading listing…</span>
           <Skeleton className="h-96 rounded-2xl" />
         </div>
       )}
