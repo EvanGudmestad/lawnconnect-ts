@@ -27,10 +27,10 @@ export function ProviderCard({
   onDelete,
 }: ProviderCardProps) {
   return (
-    <article>
-      <Card>
-        <CardContent className="flex flex-col gap-3">
-          <h3 className="text-base font-medium">{provider.name}</h3>
+    <article className="h-full">
+      <Card className="h-full">
+        <CardContent className="flex h-full flex-col gap-3">
+          <h3 className="text-xl font-bold">{provider.name}</h3>
           <div className="flex flex-wrap items-center gap-2">
             {provider.servicesOffered.map((service) => (
               <Badge key={service} variant="secondary">
@@ -49,12 +49,11 @@ export function ProviderCard({
               Listed by {provider.createdBy.fullName}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
             {onSelect && (
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => onSelect(provider.id)}
               >
                 View
@@ -63,7 +62,13 @@ export function ProviderCard({
             {onDelete && (
               <AlertDialog>
                 <AlertDialogTrigger
-                  render={<Button type="button" variant="ghost" size="sm" />}
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    />
+                  }
                 >
                   Delete
                 </AlertDialogTrigger>

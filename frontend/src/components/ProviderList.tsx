@@ -27,24 +27,34 @@ export function ProviderList({
       : providers.filter((p) => p.servicesOffered.includes(service));
 
   return (
-    <section className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 text-sm">
-        Filter by service
-        <NativeSelect
-          value={service}
-          onChange={(e) => setService(e.target.value)}
-        >
-          <NativeSelectOption value="all">all</NativeSelectOption>
-          {services.map((s) => (
-            <NativeSelectOption key={s} value={s}>
-              {s}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </label>
-      <p className="text-sm text-muted-foreground">
-        Showing {shown.length} of {providers.length} providers
-      </p>
+    <section
+      aria-labelledby="provider-list-heading"
+      className="flex flex-col gap-4"
+    >
+      {/* Keeps the heading order h1 > h2 > h3 (the cards use h3). */}
+      <h2 id="provider-list-heading" className="sr-only">
+        Provider list
+      </h2>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p className="text-sm text-muted-foreground">
+          Showing {shown.length} of {providers.length} providers
+        </p>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Filter by service
+          <NativeSelect
+            value={service}
+            onChange={(e) => setService(e.target.value)}
+            className="min-w-48"
+          >
+            <NativeSelectOption value="all">all</NativeSelectOption>
+            {services.map((s) => (
+              <NativeSelectOption key={s} value={s}>
+                {s}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </label>
+      </div>
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">No providers to show.</p>
       ) : (

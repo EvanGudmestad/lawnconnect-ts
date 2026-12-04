@@ -7,7 +7,10 @@ export function RequireAuth() {
 
   if (auth.status === "loading") {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
+      <p
+        role="status"
+        className="mx-auto w-full max-w-6xl px-4 py-12 text-sm text-muted-foreground sm:px-6"
+      >
         Checking your sign-in…
       </p>
     );

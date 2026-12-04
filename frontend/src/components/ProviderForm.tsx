@@ -19,56 +19,11 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { ApiError } from "../api";
 import type { ProviderDraft } from "../api";
 import { createProviderSchema } from "../schemas/providerForm";
-
-// What the boxes hold is text. What the API wants for two of them is a list.
-export type ProviderFormValues = {
-  name: string;
-  email: string;
-  phone: string;
-  serviceAreaZipCodes: string;
-  servicesOffered: string;
-};
-
-const empty: ProviderFormValues = {
-  name: "",
-  email: "",
-  phone: "",
-  serviceAreaZipCodes: "",
-  servicesOffered: "",
-};
-
-const splitList = (text: string) =>
-  text
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => s !== "");
-
-export function toDraft(values: ProviderFormValues): unknown {
-  const phone = values.phone.trim();
-  return {
-    name: values.name.trim(),
-    email: values.email.trim(),
-    ...(phone !== "" ? { phone } : {}),
-    serviceAreaZipCodes: splitList(values.serviceAreaZipCodes),
-    servicesOffered: splitList(values.servicesOffered),
-  };
-}
-
-export function toFormValues(p: {
-  name: string;
-  email: string;
-  phone?: string;
-  serviceAreaZipCodes: string[];
-  servicesOffered: string[];
-}): ProviderFormValues {
-  return {
-    name: p.name,
-    email: p.email,
-    phone: p.phone ?? "",
-    serviceAreaZipCodes: p.serviceAreaZipCodes.join(", "),
-    servicesOffered: p.servicesOffered.join(", "),
-  };
-}
+import {
+  emptyProviderForm,
+  toDraft,
+  type ProviderFormValues,
+} from "./providerFormValues";
 
 const fieldNames = [
   "name",
@@ -104,7 +59,7 @@ type ProviderFormProps = {
 
 export function ProviderForm({
   onSave,
-  initial = empty,
+  initial = emptyProviderForm,
   submitLabel = "Add provider",
   clearOnSuccess = true,
 }: ProviderFormProps) {
@@ -116,7 +71,7 @@ export function ProviderForm({
   async function onValid(values: ProviderFormValues) {
     try {
       await onSave(createProviderSchema.parse(toDraft(values)));
-      if (clearOnSuccess) form.reset(empty);
+      if (clearOnSuccess) form.reset(emptyProviderForm);
     } catch (err) {
       if (!(err instanceof ApiError)) {
         form.setError("root.server", { message: "Could not reach the server" });
@@ -173,11 +128,7 @@ export function ProviderForm({
   );
 
   return (
-    <form
-      onSubmit={form.handleSubmit(onValid)}
-      noValidate
-      className="rounded-lg border p-4"
-    >
+    <form onSubmit={form.handleSubmit(onValid)} noValidate>
       <FieldGroup>
         {box("name", "Name")}
         {box("email", "Email", undefined, <Mail />)}

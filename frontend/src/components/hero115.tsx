@@ -1,114 +1,107 @@
-import { ArrowRight, Wifi } from "lucide-react";
-import { cn } from "cn";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
+type HeroLink = { text: string; url: string };
 
-interface Image {
-  src: string;
-  alt: string;
-  srcDark?: string;
-}
-interface Button {
-  text: string;
-  url: string;
-  icon?: React.ReactNode;
-}
-interface Buttons {
-  primary?: Button;
-  secondary?: Button;
-}
-
-interface HeroBasicProps {
+type Hero115Props = {
+  eyebrow?: string;
   heading: string;
+  // Printed after the heading in the accent style, e.g. "handled."
+  highlight?: string;
   description: string;
-  buttons?: Buttons;
-  image: Image;
-  byline?: string;
-  className?: string;
-  icon?: React.ReactNode;
-}
-
-interface Hero115Props extends HeroBasicProps {}
-type Props = Partial<Hero115Props>;
-
-const defaultProps: Hero115Props = {
-  heading: "The CRM platform for modern product teams.",
-  description: "An open-source project management platform built for modern product teams. Plan, track, and ship with confidence.",
-  buttons: {
-    primary: { text: "Get started", url: "#" },
-    secondary: { text: "Learn more", url: "#" },
-  },
+  buttons: { primary: HeroLink; secondary?: HeroLink };
+  // width and height stop the page from jumping while the photo loads.
   image: {
-    src: "https://cdn.shadcnblocks.com/shadcnblocks/image-set/modern/saas-details/saas-detail-1-16x9.png",
-    alt: "Product dashboard",
-  },
-  byline: "Trusted by teams at Arc, Notion, Raycast, and more",
-  icon: <Wifi className="size-6" />,
+    src: string;
+    srcSet?: string;
+    sizes?: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  caption?: { title: string; text: string };
+  byline?: string;
 };
 
-const Hero115 = (props: Props) => {
-  const { icon, heading, description, buttons, image, byline, className } = {
-    ...defaultProps,
-    ...props,
-  };
-
+// The landing page hero: words on the left, the photo on the right.
+// On a phone the photo moves under the words.
+export function Hero115({
+  eyebrow,
+  heading,
+  highlight,
+  description,
+  buttons,
+  image,
+  caption,
+  byline,
+}: Hero115Props) {
   return (
-    <section className={cn("overflow-hidden py-32", className)}>
-      <div className="container mx-auto">
-        <div className="flex flex-col gap-5">
-          <div className="relative isolate flex flex-col gap-5">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-1/2 -z-10 mx-auto size-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border mask-[linear-gradient(to_top,transparent,transparent,white,white,white,transparent,transparent)] p-16 [-webkit-mask-image:linear-gradient(to_top,transparent,transparent,white,white,white,transparent,transparent)] md:size-[1300px] md:p-32"
-            >
-              <div className="size-full rounded-full border border-border p-16 md:p-32">
-                <div className="size-full rounded-full border border-border" />
-              </div>
-            </div>
-            <span className="mx-auto flex size-16 items-center justify-center rounded-full border md:size-20">
-              {icon}
-            </span>
-            <h1 className="mx-auto max-w-xl text-center text-4xl font-semibold tracking-tight text-pretty md:text-5xl lg:max-w-3xl lg:text-6xl">
-              {heading}
-            </h1>
-            <p className="mx-auto max-w-5xl text-center text-lg text-balance text-muted-foreground md:text-xl">
-              {description}
-            </p>
-            <div className="flex flex-col items-center gap-3 pt-3 pb-12">
-              {buttons?.primary && (
-                <Button size="lg" className="w-full sm:w-auto" render={<a href={buttons.primary.url} />} nativeButton={false}>{buttons.primary.text}<ArrowRight className="size-4" /></Button>
-              )}
-              {byline && (
-                <div className="text-center text-sm text-muted-foreground">
-                  {byline}
-                </div>
-              )}
-            </div>
-          </div>
-          {image.srcDark ? (
+    <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:grid-cols-2 lg:gap-16 lg:py-20">
+      <div className="flex flex-col gap-6">
+        {eyebrow && <p className="font-semibold text-brand">{eyebrow}</p>}
+        <h1 className="text-5xl leading-[1.02] font-bold sm:text-6xl">
+          {heading}
+          {highlight && (
             <>
-              <img
-                src={image.src}
-                alt={image.alt}
-                className="mx-auto aspect-3/4 h-full max-h-[524px] w-full max-w-5xl rounded-lg border border-border object-cover object-top-left md:aspect-video md:object-top dark:hidden"
-              />
-              <img
-                src={image.srcDark}
-                alt={image.alt}
-                className="mx-auto hidden aspect-3/4 h-full max-h-[524px] w-full max-w-5xl rounded-lg border border-border object-cover object-top-left md:aspect-video md:object-top dark:block"
-              />
+              {" "}
+              <em className="font-medium text-primary">{highlight}</em>
             </>
-          ) : (
-            <img
-              src={image.src}
-              alt={image.alt}
-              className="mx-auto aspect-3/4 h-full max-h-[524px] w-full max-w-5xl rounded-lg border border-border object-cover object-top-left md:aspect-video md:object-top"
-            />
+          )}
+        </h1>
+        <p className="max-w-[44ch] text-lg leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to={buttons.primary.url}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-12 gap-2 px-5 text-base",
+            )}
+          >
+            {buttons.primary.text}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+          {buttons.secondary && (
+            <Link
+              to={buttons.secondary.url}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-12 px-5 text-base",
+              )}
+            >
+              {buttons.secondary.text}
+            </Link>
           )}
         </div>
+        {byline && <p className="text-sm text-muted-foreground">{byline}</p>}
+      </div>
+
+      <div className="relative">
+        <img
+          src={image.src}
+          srcSet={image.srcSet}
+          sizes={image.sizes}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          // The photo is the largest thing on the first screen, so fetch it first.
+          fetchPriority="high"
+          className="aspect-4/5 max-h-[34rem] w-full rounded-t-[12rem] rounded-b-2xl bg-muted object-cover"
+        />
+        {caption && (
+          <div className="absolute bottom-8 left-0 flex flex-col gap-0.5 rounded-2xl border bg-card px-5 py-3.5 shadow-lg sm:-left-6">
+            <span className="font-heading text-lg font-bold">
+              {caption.title}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {caption.text}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );
-};
-
-export { Hero115 };
+}

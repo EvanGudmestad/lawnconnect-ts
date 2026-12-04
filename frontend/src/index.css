@@ -1,44 +1,42 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/work-sans";
 
+/* The site is light only. Nothing ever adds the .dark class, so the dark:
+   classes that ship inside the shadcn components stay switched off. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-link: var(--inverse-link);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-xs: calc(var(--radius) - 6px);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -46,140 +44,169 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --color-transparent: transparent;
-  --radius-xs: calc(var(--radius) - 6px);
-  --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
-  --font-serif: var(--font-serif);
-  --font-mono: var(--font-mono);
-  --font-display: var(--font-display);
-  --font-text: var(--font-text);
-  --font-handwriting: var(--font-handwriting);
 }
 
+/* Warm / earthy theme (the direction the class voted for).
+   Contrast against the cream background (#F6F1E7), WCAG AA:
+   foreground 14.0:1, muted-foreground 7.3:1, primary 5.3:1,
+   brand 5.3:1, destructive 6.7:1, input border 3.7:1, ring 14.0:1. */
 :root {
-  --background: oklch(0.994 0 0);
-  --foreground: oklch(0 0 0);
-  --card: oklch(0.994 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(0.9911 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0.783 0.0384 132.737);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.954 0.0063 255.4755);
-  --secondary-foreground: oklch(0.1344 0 0);
-  --muted: oklch(0.9702 0 0);
-  --muted-foreground: oklch(0.6234 0 0);
-  --accent: oklch(0.4429 0.0444 134.5073);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.4926 0.1864 26.2192);
-  --border: oklch(0.93 0.0094 286.2156);
-  --input: oklch(0.9401 0 0);
-  --ring: oklch(0.783 0.0384 132.737);
-  --chart-1: oklch(0.7459 0.1483 156.4499);
-  --chart-2: oklch(0.5393 0.2713 286.7462);
-  --chart-3: oklch(0.7336 0.1758 50.5517);
-  --chart-4: oklch(0.5828 0.1809 259.7276);
-  --chart-5: oklch(0.559 0 0);
-  --radius: 1.4rem;
-  --sidebar: oklch(0.9777 0.0051 247.8763);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0 0 0);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.93 0.0136 134.8996);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(0.9401 0 0);
-  --sidebar-ring: oklch(0.783 0.0384 132.737);
-  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
-  --font-serif: Lora, serif;
-  --font-mono: IBM Plex Mono, monospace;
-  --font-display: "Plus Jakarta Sans Variable", sans-serif;
-  --font-text: "Plus Jakarta Sans Variable", sans-serif;
-  --font-handwriting: "Caveat", cursive;
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
-  --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
-  --shadow-sm:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow-md:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 2px 4px -1px hsl(0 0% 0% / 0.16);
-  --shadow-lg:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 4px 6px -1px hsl(0 0% 0% / 0.16);
-  --shadow-xl:
-    0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
-  --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.4);
-}
+  color-scheme: light;
 
-.dark {
-  --background: oklch(0.1173 0.009 73.4751);
-  --foreground: oklch(0.9796 0.0017 67.8026);
-  --card: oklch(0.1609 0.0115 80.9823);
-  --card-foreground: oklch(0.9796 0.0017 67.8026);
-  --popover: oklch(0.1405 0.0109 88.4982);
-  --popover-foreground: oklch(0.9796 0.0017 67.8026);
-  --primary: oklch(0.783 0.0384 132.737);
-  --primary-foreground: oklch(0.0986 0.0063 72.5271);
-  --secondary: oklch(0.251 0.0148 76.2105);
-  --secondary-foreground: oklch(0.9198 0.0075 80.7204);
-  --muted: oklch(0.2203 0.0129 77.9565);
-  --muted-foreground: oklch(0.6511 0.0081 80.7132);
-  --accent: oklch(0.4429 0.0444 134.5073);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.4926 0.1864 26.2192);
-  --border: oklch(0.2806 0.0246 82.6847);
-  --input: oklch(0.1994 0.0155 75.9533);
-  --ring: oklch(0.783 0.0384 132.737);
-  --chart-1: oklch(0.5636 0.1645 136.9338);
-  --chart-2: oklch(0.6509 0.1756 135.9702);
-  --chart-3: oklch(0.7246 0.1732 135.119);
-  --chart-4: oklch(0.8539 0.1402 133.7838);
-  --chart-5: oklch(0.783 0.0384 132.737);
-  --sidebar: oklch(0.0986 0.0063 72.5271);
-  --sidebar-foreground: oklch(0.9498 0.0046 78.2977);
-  --sidebar-primary: oklch(0.783 0.0384 132.737);
-  --sidebar-primary-foreground: oklch(0.0986 0.0063 72.5271);
-  --sidebar-accent: oklch(0.4429 0.0444 134.5073);
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(0.2513 0.02 80.2775);
-  --sidebar-ring: oklch(0.783 0.0384 132.737);
+  --background: #f6f1e7; /* cream */
+  --foreground: #2b2118; /* ink */
+  --card: #fffdf8;
+  --card-foreground: #2b2118;
+  --popover: #fffdf8;
+  --popover-foreground: #2b2118;
+  --primary: #a14a24; /* clay: buttons and links */
+  --primary-foreground: #ffffff;
+  --secondary: #e3e8d6; /* moss tint: badges */
+  --secondary-foreground: #3d5530;
+  --muted: #ede4d3; /* sand: quiet panels */
+  --muted-foreground: #5c4c3d;
+  --accent: #ede4d3; /* menu hover */
+  --accent-foreground: #2b2118;
+  --brand: #4f6b3a; /* moss: logo and small highlights */
+  --brand-foreground: #f6f1e7;
+  --inverse: #2b2118; /* footer */
+  --inverse-foreground: #ede4d3;
+  --inverse-link: #f2c9a8;
+  --destructive: #9b2c1a;
+  --border: #dccfbb; /* decorative dividers */
+  --input: #8c7a66; /* form control borders, 3:1 or better */
+  --ring: #2b2118; /* focus indicator */
+
+  --radius: 0.875rem;
+
+  --font-sans: "Work Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fraunces Variable", Georgia, ui-serif, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-xs: 0 1px 2px rgb(43 33 24 / 0.06);
+  --shadow-sm: 0 2px 6px rgb(43 33 24 / 0.06);
+  --shadow: 0 2px 6px rgb(43 33 24 / 0.08);
+  --shadow-md: 0 4px 12px rgb(43 33 24 / 0.08);
+  --shadow-lg: 0 8px 24px rgb(43 33 24 / 0.1);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
+    /* Keeps text the same size while the web fonts load (no layout shift). */
+    font-size-adjust: from-font;
+    accent-color: var(--primary);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
   }
   h1,
   h2,
   h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-display);
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
   }
-  body,
   p {
-    font-family: var(--font-text);
+    text-wrap: pretty;
   }
   code,
   pre {
     font-family: var(--font-mono);
   }
+
+  /* One visible keyboard focus style for plain links and controls.
+     :where() keeps it at zero specificity, so the shadcn controls that draw
+     their own ring (with outline-none) still win. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
-@utility container {
-  margin-inline: auto;
-  padding-inline: 2rem;
+/* Site header: one navigation list at every width. When the links do not fit
+   on one row, SiteHeader.tsx turns the list into a native popover opened by
+   the Menu button. When they fit, it adds .is-wide and the list sits inline.
+   Pattern: Modern Web Guidance "navbar". */
+/* Unlayered on purpose: these must beat the Tailwind utility classes
+   (such as inline-flex on the Menu button) that the header markup uses. */
+.site-header .menu-button {
+  anchor-name: --menu-button;
+}
+
+.site-header .site-menu {
+  position: fixed;
+  inset: auto;
+  /* Browsers without anchor positioning keep the first value. */
+  inset-block-start: 4.5rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(80dvw, 20rem);
+  max-block-size: calc(100dvh - 6rem);
+  margin: 0.5rem 0 0;
+  overflow: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
+}
+
+/* :is() keeps the rule valid where only the polyfill's class exists. */
+.site-header .site-menu:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.site-header.is-measuring * {
+  transition: none;
+}
+
+.site-header.is-wide .menu-button {
+  display: none;
+}
+
+.site-header.is-wide .site-menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .site-menu::backdrop {
+  display: none;
+}
+
+/* Popover polyfill: keep closed popovers hidden until it has loaded. */
+@supports not selector(:popover-open) {
+  .site-header:not(.is-wide) [popover]:not(.\:popover-open) {
+    display: none;
+  }
 }
