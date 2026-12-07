@@ -5,13 +5,24 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
+    <!-- A fallback for the moment before the app loads. Each page then sets
+         its own <title> and description (src/components/PageMeta.tsx). -->
+    <title>LawnConnect</title>
     <meta
       name="description"
-      content="Find local lawn care providers who serve your ZIP code."
+      content="Find lawn care crews that already work in your ZIP code, for your business or your home."
     />
-    <!-- The landing page photo comes from Unsplash; connect early. -->
-    <link rel="preconnect" href="https://images.unsplash.com" />
-    <title>LawnConnect</title>
+    <meta property="og:site_name" content="LawnConnect" />
+    <meta property="og:type" content="website" />
+    <!-- Link previews need a full address here once the site has a domain. -->
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A lawn care worker cutting a wide lawn on a riding mower"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

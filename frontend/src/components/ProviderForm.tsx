@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { ApiError } from "../api";
+import { friendlyError } from "../lib/friendlyError";
 import type { ProviderDraft } from "../api";
 import { createProviderSchema } from "../schemas/providerForm";
 import {
@@ -37,6 +38,13 @@ function isFieldName(value: string): value is FieldName {
   return fieldNames.some((n) => n === value);
 }
 
+// The API's schema checks the form, but its messages are written for
+// developers ("Provider name is required"). Say it plainly here instead.
+const plainMessages: Partial<Record<FieldName, string>> = {
+  name: "Enter your crew's name.",
+  email: "Enter an email address like name@example.com.",
+};
+
 // Turn the boxes into what the API expects, then ask the API's own schema.
 const resolver: Resolver<ProviderFormValues> = (values) => {
   const parsed = createProviderSchema.safeParse(toDraft(values));
@@ -45,7 +53,10 @@ const resolver: Resolver<ProviderFormValues> = (values) => {
   for (const issue of parsed.error.issues) {
     const key = String(issue.path[0]);
     if (isFieldName(key) && !errors[key])
-      errors[key] = { type: "validate", message: issue.message };
+      errors[key] = {
+        type: "validate",
+        message: plainMessages[key] ?? issue.message,
+      };
   }
   return { values: {}, errors };
 };
@@ -60,7 +71,7 @@ type ProviderFormProps = {
 export function ProviderForm({
   onSave,
   initial = emptyProviderForm,
-  submitLabel = "Add provider",
+  submitLabel = "Publish listing",
   clearOnSuccess = true,
 }: ProviderFormProps) {
   const form = useForm<ProviderFormValues>({
@@ -74,7 +85,7 @@ export function ProviderForm({
       if (clearOnSuccess) form.reset(emptyProviderForm);
     } catch (err) {
       if (!(err instanceof ApiError)) {
-        form.setError("root.server", { message: "Could not reach the server" });
+        form.setError("root.server", { message: friendlyError(err) });
         return;
       }
       let placed = false;
@@ -82,12 +93,13 @@ export function ProviderForm({
         if (isFieldName(detail.path)) {
           form.setError(detail.path, {
             type: "server",
-            message: detail.message,
+            message: plainMessages[detail.path] ?? detail.message,
           });
           placed = true;
         }
       }
-      if (!placed) form.setError("root.server", { message: err.message });
+      if (!placed)
+        form.setError("root.server", { message: friendlyError(err) });
     }
   }
 
@@ -130,16 +142,25 @@ export function ProviderForm({
   return (
     <form onSubmit={form.handleSubmit(onValid)} noValidate>
       <FieldGroup>
-        {box("name", "Name")}
-        {box("email", "Email", undefined, <Mail />)}
+        {box("name", "Crew or business name")}
+        {box(
+          "email",
+          "Email",
+          "Customers will use this to contact you.",
+          <Mail />,
+        )}
         {box("phone", "Phone (optional)", undefined, <Phone />)}
         {box(
           "serviceAreaZipCodes",
-          "ZIP codes served",
-          "Separate with commas",
+          "ZIP codes you serve",
+          "Separate with commas, like 63101, 63103",
           <MapPin />,
         )}
-        {box("servicesOffered", "Services offered", "Separate with commas")}
+        {box(
+          "servicesOffered",
+          "Services",
+          "Separate with commas, like mowing, edging, leaf cleanup",
+        )}
         {rootMessage && <FieldError>{rootMessage}</FieldError>}
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting && <Spinner data-icon="inline-start" />}

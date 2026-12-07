@@ -17,6 +17,8 @@ import {
 } from "../api";
 import type { ProviderDraft } from "../api";
 import { Page } from "../components/Page";
+import { PageMeta } from "../components/PageMeta";
+import { friendlyError } from "../lib/friendlyError";
 import { ProviderForm } from "../components/ProviderForm";
 import { ProviderList } from "../components/ProviderList";
 import type { Provider } from "../types";
@@ -27,8 +29,7 @@ type LoadState =
   | { kind: "error"; message: string }
   | { kind: "loaded"; providers: Provider[] };
 
-const messageFor = (err: unknown) =>
-  err instanceof ApiError ? err.message : "Could not reach the server";
+const messageFor = friendlyError;
 
 type ProviderListPageProps = {
   onSelect?: (id: string) => void;
@@ -81,7 +82,7 @@ export function ProviderListPage({
   async function handleAdd(draft: ProviderDraft) {
     const created = await createProvider(draft);
     replace((providers) => [...providers, created]);
-    notify("Provider added");
+    notify("Your listing is live");
   }
 
   async function handleDelete(id: string) {
@@ -89,7 +90,7 @@ export function ProviderListPage({
     try {
       await deleteProvider(id);
       replace((providers) => providers.filter((p) => p.id !== id));
-      notify("Provider deleted");
+      notify("Listing deleted");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401 && onUnauthorized) {
         onUnauthorized();
@@ -102,17 +103,25 @@ export function ProviderListPage({
 
   return (
     <Page
-      title="Providers"
-      description="Every lawn care business listed on LawnConnect."
+      title="All crews"
+      description={
+        canCreate
+          ? "Add your crew, then keep your listing up to date."
+          : "Every lawn care crew listed on LawnConnect."
+      }
     >
+      <PageMeta
+        title="All crews"
+        description="Browse every lawn care crew listed on LawnConnect, or add your own."
+      />
       {notice}
       {state.kind === "loading" && (
         <div
           role="status"
-          aria-label="Loading providers"
+          aria-label="Loading crews"
           className="grid gap-4 sm:grid-cols-2"
         >
-          <span className="sr-only">Loading providers…</span>
+          <span className="sr-only">Loading crews…</span>
           <Skeleton className="h-48 rounded-2xl" />
           <Skeleton className="h-48 rounded-2xl" />
         </div>
@@ -133,8 +142,11 @@ export function ProviderListPage({
               className="flex max-w-sm flex-[1_1_18rem] flex-col gap-4 rounded-2xl bg-muted p-6"
             >
               <h2 id="add-provider-heading" className="text-2xl font-bold">
-                Add a provider
+                List your crew
               </h2>
+              <p className="text-sm text-muted-foreground">
+                Customers in the ZIP codes you add will find you.
+              </p>
               <ProviderForm onSave={handleAdd} />
             </section>
           )}
@@ -153,8 +165,12 @@ export function ProviderListPage({
                   <EmptyMedia variant="icon">
                     <Sprout />
                   </EmptyMedia>
-                  <EmptyTitle>No providers yet</EmptyTitle>
-                  <EmptyDescription>Add the first one.</EmptyDescription>
+                  <EmptyTitle>No crews yet</EmptyTitle>
+                  <EmptyDescription>
+                    {canCreate
+                      ? "Be the first to list yours."
+                      : "Check back soon."}
+                  </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (

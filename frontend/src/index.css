@@ -204,6 +204,40 @@
   display: none;
 }
 
+/* Home page tabs: the selected tab gets an underline as well as darker text,
+   so it is not shown by color alone. A border on a pseudo-element, not a
+   box-shadow, so it survives forced-colors mode and takes no space.
+   Pattern: Modern Web Guidance "tabs". */
+.hero-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  /* Inside the tab: the tablist scrolls sideways on narrow screens, so
+     anything below it would also make it scroll up and down. */
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--primary);
+}
+
+/* FAQ: a Lucide chevron right before each question instead of the default
+   triangle. It points at the question while closed and down while open.
+   Pattern: Modern Web Guidance "accordion". */
+.faq summary {
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary:dir(rtl) .faq-chevron {
+  rotate: 180deg;
+}
+.faq details[open] > summary .faq-chevron {
+  rotate: 90deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-chevron {
+    transition: rotate 0.2s;
+  }
+}
+
 /* Popover polyfill: keep closed popovers hidden until it has loaded. */
 @supports not selector(:popover-open) {
   .site-header:not(.is-wide) [popover]:not(.\:popover-open) {

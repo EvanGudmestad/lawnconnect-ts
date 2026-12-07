@@ -1,12 +1,31 @@
 import { Router } from "express";
 import { APIError } from "better-auth/api";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../auth.js";
+import { auth, setOwnRole } from "../auth.js";
+import { isKnownRole } from "../accountTypes.js";
 import { requirePermission } from "../middleware/requirePermission.js";
 import { validateBody } from "../middleware/validate.js";
-import { setRoleSchema } from "../schemas/userSchemas.js";
+import { chooseOwnRoleSchema, setRoleSchema } from "../schemas/userSchemas.js";
 
 export const usersRouter = Router();
+
+// The "Which are you?" step after Google sign-in. A person may pick their own
+// role once, only while they have none, and only customer or provider.
+usersRouter.post(
+  "/me/role",
+  validateBody(chooseOwnRoleSchema),
+  async (req, res, next) => {
+    if (isKnownRole(req.role)) {
+      return res.status(409).json({ error: "You already have a role" });
+    }
+    try {
+      await setOwnRole(req.user.userId, req.body.role);
+      res.json({ role: req.body.role });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 usersRouter.patch(
   "/:id/role",
